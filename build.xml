@@ -1,0 +1,67 @@
+<project name="co2_calc" default="all" basedir=".">
+  <property name="mvn" value="https://repo1.maven.org/maven2"/>
+  <property name="sb" value="4.8.6"/>
+  <path id="cp">
+    <fileset dir="lib" includes="*.jar" erroronmissingdir="false"/>
+    <pathelement location="build/classes"/>
+    <pathelement location="build/test-classes"/>
+  </path>
+
+  <target name="setup" description="download tools once">
+    <mkdir dir="lib"/>
+    <get dest="lib" skipexisting="true">
+      <url url="${mvn}/org/junit/platform/junit-platform-console-standalone/1.11.4/junit-platform-console-standalone-1.11.4.jar"/>
+      <url url="${mvn}/org/pitest/pitest/1.17.4/pitest-1.17.4.jar"/>
+      <url url="${mvn}/org/pitest/pitest-entry/1.17.4/pitest-entry-1.17.4.jar"/>
+      <url url="${mvn}/org/pitest/pitest-command-line/1.17.4/pitest-command-line-1.17.4.jar"/>
+      <url url="${mvn}/org/pitest/pitest-junit5-plugin/1.2.1/pitest-junit5-plugin-1.2.1.jar"/>
+      <url url="${mvn}/org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.jar"/>
+      <url url="${mvn}/org/apache/commons/commons-text/1.12.0/commons-text-1.12.0.jar"/>
+    </get>
+    <get src="https://github.com/spotbugs/spotbugs/releases/download/${sb}/spotbugs-${sb}.zip"
+         dest="lib/spotbugs.zip" skipexisting="true"/>
+    <unzip src="lib/spotbugs.zip" dest="lib"/>
+  </target>
+
+  <target name="clean">
+    <delete dir="build"/>
+    <delete dir="reports"/>
+  </target>
+
+  <target name="compile" depends="setup">
+    <mkdir dir="build/classes"/>
+    <mkdir dir="build/test-classes"/>
+    <mkdir dir="reports"/>
+    <javac srcdir="src" destdir="build/classes" includeantruntime="false" debug="true"/>
+    <javac srcdir="test" destdir="build/test-classes" includeantruntime="false" debug="true" classpathref="cp"/>
+    <jar destfile="build/co2_calc.jar" basedir="build/classes">
+      <manifest><attribute name="Main-Class" value="co2_calc.Main"/></manifest>
+    </jar>
+  </target>
+
+  <target name="test" depends="compile">
+    <java classname="org.junit.platform.console.ConsoleLauncher" classpathref="cp" fork="true" failonerror="true">
+      <arg line="execute --scan-classpath build/test-classes --reports-dir reports/junit"/>
+    </java>
+  </target>
+
+  <target name="mutation" depends="test">
+    <java classname="org.pitest.mutationtest.commandline.MutationCoverageReport" classpathref="cp" fork="true" failonerror="true">
+      <arg line="--reportDir reports/pitest --sourceDirs src,test --targetClasses co2_calc.* --targetTests co2_calc.*Test --testPlugin junit5 --timestampedReports false"/>
+    </java>
+  </target>
+
+  <target name="spotbugs" depends="compile">
+    <java jar="lib/spotbugs-${sb}/lib/spotbugs.jar" fork="true" failonerror="true">
+      <arg line="-textui -effort:max -low -html -output reports/spotbugs.html build/classes"/>
+    </java>
+  </target>
+
+  <target name="metrics" depends="compile">
+    <exec executable="scc" failonerror="true">
+      <arg line="--wide -o reports/metrics.txt src test"/>
+    </exec>
+  </target>
+
+  <target name="all" depends="clean,test,mutation,spotbugs,metrics"/>
+</project>
