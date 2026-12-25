@@ -16,6 +16,5 @@ public enum Mode {
 
     public String label() { return label; }
 
-    /* For CAR the value of the chosen car model is used instead from value mentioned in car models... */
     public double gramsPerKm() { return gramsPerKm; }
 }

@@ -4,7 +4,6 @@ import java.io.PrintStream;
 import java.util.Locale;
 import java.util.Scanner;
 
-/* Question and answers over the given streams. */
 public class Cli {
     private final Scanner in;
     private final PrintStream out;
@@ -14,7 +13,6 @@ public class Cli {
         this.out = out;
     }
 
-    /* Runs the qna and returns the total kg CO2 per semester. */
     public double run() {
         out.println("=== Student travel CO2 calculator ===");
         double total = 0;

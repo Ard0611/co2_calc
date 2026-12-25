@@ -2,7 +2,6 @@ package co2_calc;
 
 import java.util.List;
 
-/** WLTP combined CO2 (g/km) of different car models. */
 public final class CarModels {
     public record Car(String name, double gramsPerKm) { }
 
